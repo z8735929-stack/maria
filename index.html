@@ -583,7 +583,7 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
 <div class="hero-glow" aria-hidden="true">✦ ♥ ✦</div>
 <p class="eyebrow">ركن صغير معمول مخصوص لعيد ميلادك يا ماريتي</p>
 <h1>ماريا 🌸</h1>
-<h3>من يوم 01/01/2026 وإنتي بقيتي حكاية لطيفة في أيامي ♥️</h3>
+<h3>من يوم 26/12/2026 وإنتي بقيتي حكاية لطيفة في أيامي ♥️</h3>
 <h3 style="color:#ffd8e6;font-size:1.05em;margin-top:-2px">كل سنة وإنت في حياتي</h3>
 <nav class="site-nav" aria-label="التنقل في الموقع">
   <a href="#our-time">العداد</a>
@@ -611,7 +611,8 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
   <span class="section-kicker">🎂 في يوم ميلادك</span>
   <h2>النهارده عيد ميلادك يا ماريتي 🎂</h2>
   <p>الركن الصغير ده معمول مخصوص ليوم ميلادك، عشان تفتحيه في يومك وتلاقي فيه حاجة تفرّحك، وتفكّرك إنك شخص جميل وإن وجودك بيضيف لحياتي طعم ومعنى.</p>
-  <div class="story-date" style="margin-top:16px">عيد ميلادك <span>✦</span> يوم — / — / ———</div>
+  <div class="story-date" style="margin-top:16px">عيد ميلادك <span>✦</span> ١ يناير ٢٠٠٨</div>
+  <div class="story-date" id="bdayCountdown" style="margin-top:10px"></div>
 </section>
 
 <section class="origin-story" id="our-story">
@@ -620,7 +621,7 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
   <h2>فاكرة أول مرة اتكلمنا؟ 🎮❤️</h2>
   <p>أول كلام بينا كان على ببجي.</p>
   <p class="story-note">مين كان يتوقّع إن حكايتنا تبدأ من جيم ببجي؟ أول مرة اتكلمنا كانت هناك، ومن يومها بقت أيامي أحلى. 💗</p>
-  <div class="story-date"> 01/01/2026 <span>✦</span> أول صفحة في الحكاية</div>
+  <div class="story-date"> 26/12/2026 <span>✦</span> أول صفحة في الحكاية</div>
 </section>
 
 <h2 id="memories">ماريتي 📸</h2>
@@ -754,7 +755,7 @@ function checkPass(){
 }
 
 /* العداد */
-var startDate = new Date("2026-01-01T00:00:00");
+var startDate = new Date("2026-12-26T00:00:00");
 
 function updateCounter(){
   var now = new Date();
@@ -763,7 +764,7 @@ function updateCounter(){
       document.getElementById(id).innerText = "0";
     });
     document.getElementById("anniversaryMsg").innerHTML =
-      "💗 العدّاد هيبدأ يوم 01/01/2026 💗";
+      "💗 العدّاد هيبدأ يوم 26/12/2026 💗";
     return;
   }
 
@@ -884,6 +885,27 @@ function createHeart(){
 }
 
 setInterval(createHeart,300);
+
+(function(){
+  var el=document.getElementById("bdayCountdown");
+  if(!el) return;
+  function upd(){
+    var now=new Date();
+    var today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    var next=new Date(now.getFullYear(),0,1);
+    if(next<today){ next=new Date(now.getFullYear()+1,0,1); }
+    var days=Math.round((next-today)/86400000);
+    var txt;
+    if(days===0){ txt="النهارده عيد ميلادك 🎂"; }
+    else if(days===1){ txt="فاضل يوم واحد على عيد ميلادك 🎂"; }
+    else if(days===2){ txt="فاضل يومين على عيد ميلادك 🎂"; }
+    else if(days<=10){ txt="فاضل "+days+" أيام على عيد ميلادك 🎂"; }
+    else { txt="فاضل "+days+" يوم على عيد ميلادك 🎂"; }
+    el.textContent=txt;
+  }
+  upd();
+  setInterval(upd,60000);
+})();
 </script>
 
 </body>
