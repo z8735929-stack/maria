@@ -784,6 +784,16 @@ function loadMedia(key){
     decryptMedia(key, video.getAttribute("data-enc"), "video/mp4").then(function(url){
       video.src=url;
     }).catch(function(){});
+    // لو الفيديو اشتغل، نوقف الأغنية عشان الصوت ما يتلخبطش
+    video.addEventListener("play", function(){
+      var m=document.getElementById("bgMusic");
+      if(!m.paused){
+        m.pause();
+        document.getElementById("musicToggle").textContent = "شغّلي الأغنية ▶";
+        document.getElementById("musicToggle").setAttribute("aria-pressed","false");
+        document.querySelector(".music-card").classList.remove("is-playing");
+      }
+    });
   }
 
   var music=document.getElementById("bgMusic");
