@@ -550,6 +550,10 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
   #main .memories-grid{gap:9px !important}
 }
 
+/* قسم الفيديو */
+.video-section{width:min(100%,820px);margin:36px auto;padding:clamp(18px,4vw,26px);border:1px solid rgba(255,174,215,.2);border-radius:27px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));box-shadow:0 18px 45px rgba(0,0,0,.14)}
+.video-section h2{margin:0 0 14px;color:#ffe5f0;font-size:clamp(20px,4.6vw,26px)}
+.video-card video{display:block;margin:0 auto;width:auto;max-width:100%;max-height:78vh;border-radius:18px;background:#0d0410;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 </style>
 </head>
 
@@ -628,35 +632,50 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
 
 <div class="memories-grid">
 <div class="image-container">
-  <img src="p1.jpg">
+  <img data-enc="p1.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
   <div class="caption">انتي منوره حياتي بجمالك ✨</div>
 </div>
 
 <div class="image-container">
-  <img src="p2.jpg">
+  <img data-enc="p2.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
   <div class="caption">وجودك في حياتي بيخلي الدنيا احلى💖</div>
 </div>
 
 <div class="image-container">
-  <img src="p3.jpg">
+  <img data-enc="p3.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
   <div class="caption">كل لحظة معاكي عمر تاني 💌</div>
 </div>
 
 <div class="image-container">
-  <img src="p4.jpg">
+  <img data-enc="p4.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
   <div class="caption">ضحكتك بترجعلي الحياة 🥹👀</div>
 </div>
 
 <div class="image-container">
-  <img src="p5.jpg" alt="ذكرى جميلة مع ماريتي" loading="lazy">
+  <img data-enc="p5.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ذكرى جميلة مع ماريتي" loading="lazy">
   <div class="caption">ربنا يديم وجودك في حياتي ❤️</div>
 </div>
 
 <div class="image-container">
-  <img src="p6.jpg" alt="ذكرى جديدة لماريتي" loading="lazy">
+  <img data-enc="p6.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ذكرى جديدة لماريتي" loading="lazy">
   <div class="caption">وكل صورة معاكي حكاية جديدة 💗</div>
 </div>
+
+<div class="image-container">
+  <img data-enc="p7.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ذكرى جديدة لماريتي" loading="lazy" style="aspect-ratio:auto;object-fit:contain">
+</div>
+
+<div class="image-container">
+  <img data-enc="p8.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ذكرى قريبة لماريتي" loading="lazy">
+</div>
 </div><!-- /.memories-grid -->
+
+<section class="video-section" aria-label="فيديو">
+  <h2>فيديو 🎬</h2>
+  <div class="video-card">
+    <video id="memoryVideo" data-enc="video.mp4.enc" controls playsinline preload="none"></video>
+  </div>
+</section>
 
 <button id="showMsgBtn">دوسي هنا لسه مخلصتش يا قلبي 😍</button>
 
@@ -714,27 +733,70 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
   </div>
   <button id="musicToggle" type="button" aria-pressed="false">شغّلي الأغنية ▶</button>
 </section>
-<audio id="bgMusic" autoplay loop preload="auto">
-  <source src="song.mp3" type="audio/mpeg">
-</audio>
+<audio id="bgMusic" autoplay loop preload="auto"></audio>
 
 </div>
 
 <script>
-var correctPassword="112008";
+/* الوسائط كلها مشفّرة AES-GCM، والمفتاح بيتولّد من كلمة السر نفسها — كلمة السر نفسها مش مكتوبة في الصفحة */
+var ENC_SALT="2c7cddad2a84aff34141602cfd7c58c9";
+var ENC_ITER=250000;
 
-function checkPass(){
-  if(document.getElementById("pass").value===correctPassword){
-    document.getElementById("login").style.display="none";
-    document.getElementById("main").classList.remove("hidden");
-    var music = document.getElementById("bgMusic");
-    music.play().then(function(){
+function hexToBytes(hex){
+  var out=new Uint8Array(hex.length/2);
+  for(var i=0;i<out.length;i++){ out[i]=parseInt(hex.substr(i*2,2),16); }
+  return out;
+}
+
+function deriveKey(pass){
+  var enc=new TextEncoder();
+  return crypto.subtle.importKey("raw", enc.encode(pass), {name:"PBKDF2"}, false, ["deriveKey"])
+    .then(function(base){
+      return crypto.subtle.deriveKey(
+        {name:"PBKDF2", salt: hexToBytes(ENC_SALT), iterations: ENC_ITER, hash:"SHA-256"},
+        base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+    });
+}
+
+function decryptMedia(key, name, mime){
+  return fetch(name, {cache:"no-store"}).then(function(res){
+    if(!res.ok){ throw new Error("missing "+name); }
+    return res.arrayBuffer();
+  }).then(function(buf){
+    var bytes=new Uint8Array(buf);
+    var iv=bytes.subarray(0,12);
+    var data=bytes.subarray(12);
+    return crypto.subtle.decrypt({name:"AES-GCM", iv:iv}, key, data);
+  }).then(function(plain){
+    return URL.createObjectURL(new Blob([plain], {type:mime}));
+  });
+}
+
+function loadMedia(key){
+  document.querySelectorAll("img[data-enc]").forEach(function(img){
+    decryptMedia(key, img.getAttribute("data-enc"), "image/jpeg").then(function(url){
+      img.src=url;
+    }).catch(function(){});
+  });
+
+  var video=document.getElementById("memoryVideo");
+  if(video){
+    decryptMedia(key, video.getAttribute("data-enc"), "video/mp4").then(function(url){
+      video.src=url;
+    }).catch(function(){});
+  }
+
+  var music=document.getElementById("bgMusic");
+  decryptMedia(key, "song.mp3.enc", "audio/mpeg").then(function(url){
+    music.src=url;
+    return music.play().then(function(){
       document.getElementById("musicToggle").textContent = "إيقاف الأغنية ⏸";
       document.getElementById("musicToggle").setAttribute("aria-pressed","true");
       document.querySelector(".music-card").classList.add("is-playing");
     }).catch(function(){
       document.getElementById("musicToggle").textContent = "شغّلي الأغنية ▶";
     });
+  }).then(function(){
     // بعض المتصفحات تمنع التشغيل التلقائي؛ نحاول مجددًا مع أول تفاعل بعد الدخول.
     var retryMusic = function(){
       if(!document.getElementById("main").classList.contains("hidden") && music.paused){
@@ -749,9 +811,24 @@ function checkPass(){
     };
     document.addEventListener("pointerdown", retryMusic, {once:true});
     document.addEventListener("keydown", retryMusic, {once:true});
-  }else{
-    document.getElementById("msg").innerHTML="❌ كلمة السر غلط";
-  }
+  }).catch(function(){});
+}
+
+function checkPass(){
+  var pass=document.getElementById("pass").value;
+  var msg=document.getElementById("msg");
+  if(!pass){ msg.innerHTML="❌ كلمة السر غلط"; return; }
+  msg.innerHTML="⏳ لحظة واحدة...";
+  deriveKey(pass).then(function(key){
+    return decryptMedia(key, "k.enc", "text/plain").then(function(){ return key; });
+  }).then(function(key){
+    msg.innerHTML="";
+    document.getElementById("login").style.display="none";
+    document.getElementById("main").classList.remove("hidden");
+    loadMedia(key);
+  }).catch(function(){
+    msg.innerHTML="❌ كلمة السر غلط";
+  });
 }
 
 /* العداد */
