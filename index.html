@@ -554,6 +554,19 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
 .video-section{width:min(100%,820px);margin:36px auto;padding:clamp(18px,4vw,26px);border:1px solid rgba(255,174,215,.2);border-radius:27px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));box-shadow:0 18px 45px rgba(0,0,0,.14)}
 .video-section h2{margin:0 0 14px;color:#ffe5f0;font-size:clamp(20px,4.6vw,26px)}
 .video-card video{display:block;margin:0 auto;width:auto;max-width:100%;max-height:78vh;border-radius:18px;background:#0d0410;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+
+/* ==== صور الكروت + رسايل الصور (إضافة) ==== */
+.reason-card .reason-photo{width:100%;max-width:180px;height:150px;object-fit:cover;border-radius:14px;display:block;box-shadow:0 7px 18px rgba(0,0,0,.22);background:rgba(255,255,255,.05)}
+.reason-card[aria-expanded="true"] .reason-photo{max-width:120px;height:100px}
+.image-container{cursor:pointer}
+.image-container:focus-visible{outline:2px solid rgba(255,150,200,.7);outline-offset:3px}
+.photo-msg-overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,2,18,.86);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
+.photo-msg-overlay.open{opacity:1;visibility:visible}
+.photo-msg-box{width:min(100%,480px);max-height:86vh;overflow:auto;padding:20px 18px 22px;border-radius:24px;border:1px solid rgba(255,190,220,.3);background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.05));box-shadow:0 24px 55px rgba(0,0,0,.5);text-align:center;color:#fff4fa}
+.photo-msg-box img{width:100%;max-height:44vh;object-fit:contain;border-radius:16px;display:block;margin:0 auto 14px}
+.photo-msg-text{font-size:17px;line-height:2;margin:0;color:#ffe6f1}
+.photo-msg-close{margin-top:16px;padding:10px 22px;border-radius:999px;border:1px solid rgba(255,174,215,.45);background:rgba(255,70,140,.18);color:#ffe6f1;font:inherit;font-size:14px;cursor:pointer}
+.photo-msg-close:hover{background:rgba(255,70,140,.32)}
 </style>
 </head>
 
@@ -631,50 +644,17 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
 <h2 id="memories">ماريتي 📸</h2>
 
 <div class="memories-grid">
-<div class="image-container">
-  <img data-enc="p1.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
-  <div class="caption">انتي منوره حياتي بجمالك ✨</div>
-</div>
-
-<div class="image-container">
-  <img data-enc="p2.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
-  <div class="caption">وجودك في حياتي بيخلي الدنيا احلى💖</div>
-</div>
-
-<div class="image-container">
-  <img data-enc="p3.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
-  <div class="caption">كل لحظة معاكي عمر تاني 💌</div>
-</div>
-
-<div class="image-container">
-  <img data-enc="p4.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
-  <div class="caption">ضحكتك بترجعلي الحياة 🥹👀</div>
-</div>
-
-<div class="image-container">
-  <img data-enc="p5.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ذكرى جميلة مع ماريتي" loading="lazy">
-  <div class="caption">ربنا يديم وجودك في حياتي ❤️</div>
-</div>
-
-<div class="image-container">
-  <img data-enc="p6.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ذكرى جديدة لماريتي" loading="lazy">
+<div class="image-container" data-msg="وكل صورة معاكي حكاية جديدة 💗">
+  <img data-enc="p7.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ذكرى جمعتنا" loading="lazy" style="aspect-ratio:auto;object-fit:contain">
   <div class="caption">وكل صورة معاكي حكاية جديدة 💗</div>
 </div>
-
-<div class="image-container">
-  <img data-enc="p7.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ذكرى جديدة لماريتي" loading="lazy" style="aspect-ratio:auto;object-fit:contain">
+<div class="image-container" data-msg="انتي منوره حياتي بجمالك ✨">
+  <img data-enc="p8.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ماريتي" loading="lazy" style="aspect-ratio:auto;object-fit:contain">
+  <div class="caption">انتي منوره حياتي بجمالك ✨</div>
 </div>
-
-<div class="image-container">
-  <img data-enc="p8.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ذكرى قريبة لماريتي" loading="lazy">
-</div>
-
-<div class="image-container">
-  <img data-enc="p9.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ذكرى جديدة لماريتي" loading="lazy" style="aspect-ratio:auto;object-fit:contain">
-</div>
-
-<div class="image-container">
-  <img data-enc="p10.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ذكرى قريبة لماريتي" loading="lazy" style="aspect-ratio:auto;object-fit:contain">
+<div class="image-container" data-msg="ضحكتك بترجعلي الحياة 🥹👀">
+  <img data-enc="p9.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ماريتي" loading="lazy" style="aspect-ratio:auto;object-fit:contain">
+  <div class="caption">ضحكتك بترجعلي الحياة 🥹👀</div>
 </div>
 </div><!-- /.memories-grid -->
 
@@ -700,19 +680,19 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
   <p class="section-subtitle">دوسي على كل كارت وافتحي رسالة صغيرة ❤️</p>
   <div class="reasons-grid">
     <button class="reason-card" type="button" aria-expanded="false">
-      <span class="reason-icon">😊</span><strong>ضحكتك</strong>
+      <img class="reason-photo" data-enc="p9.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ماريتي"><strong>ضحكتك</strong>
       <span class="reason-detail">كل سنة وإنت أجمل بنت</span>
     </button>
     <button class="reason-card" type="button" aria-expanded="false">
-      <span class="reason-icon">✨</span><strong>عفويتك</strong>
+      <img class="reason-photo" data-enc="p7.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ذكرى جمعتنا"><strong>عفويتك</strong>
       <span class="reason-detail">كل سنة وإنت موجودة في عمري يا عمري</span>
     </button>
     <button class="reason-card" type="button" aria-expanded="false">
-      <span class="reason-icon">💗</span><strong>طيبة قلبك</strong>
+      <img class="reason-photo" data-enc="p8.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ماريتي"><strong>طيبة قلبك</strong>
       <span class="reason-detail">كل سنة وانتي طيبة يا بنوتي وأجمل من يتم الـ19 على وجه الأرض</span>
     </button>
     <button class="reason-card" type="button" aria-expanded="false">
-      <span class="reason-icon">🌸</span><strong>وجودك</strong>
+      <img class="reason-photo" data-enc="p9.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ماريتي"><strong>وجودك</strong>
       <span class="reason-detail">وجودك لوحده كفاية يخلي في اليوم ذكرى لطيفة تستاهل نفتكرها.</span>
     </button>
   </div>
@@ -1001,7 +981,52 @@ setInterval(createHeart,300);
   upd();
   setInterval(upd,60000);
 })();
+
+/* ==== رسايل الصور (إضافة) ==== */
+(function(){
+  var overlay=document.getElementById("photoMsg");
+  if(!overlay){ return; }
+  var imgEl=document.getElementById("photoMsgImg");
+  var txtEl=document.getElementById("photoMsgText");
+
+  function openMsg(src, text){
+    if(src){ imgEl.src=src; imgEl.style.display="block"; } else { imgEl.style.display="none"; }
+    txtEl.textContent=text;
+    overlay.classList.add("open");
+    overlay.setAttribute("aria-hidden","false");
+  }
+  function closeMsg(){
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden","true");
+  }
+
+  document.querySelectorAll(".image-container[data-msg]").forEach(function(box){
+    box.setAttribute("role","button");
+    box.setAttribute("tabindex","0");
+    var open=function(){
+      var img=box.querySelector("img[data-enc]");
+      openMsg(img && img.src.indexOf("blob:")===0 ? img.src : "", box.getAttribute("data-msg"));
+    };
+    box.addEventListener("click", open);
+    box.addEventListener("keydown", function(e){
+      if(e.key==="Enter" || e.key===" "){ e.preventDefault(); open(); }
+    });
+  });
+
+  overlay.addEventListener("click", function(e){ if(e.target===overlay){ closeMsg(); } });
+  document.getElementById("photoMsgClose").addEventListener("click", closeMsg);
+  document.addEventListener("keydown", function(e){ if(e.key==="Escape"){ closeMsg(); } });
+})();
 </script>
+
+
+<div class="photo-msg-overlay" id="photoMsg" aria-hidden="true">
+  <div class="photo-msg-box" role="dialog" aria-modal="true" aria-label="رسالة الصورة">
+    <img id="photoMsgImg" alt="">
+    <p class="photo-msg-text" id="photoMsgText"></p>
+    <button class="photo-msg-close" id="photoMsgClose" type="button">اقفلي الرسالة ❤️</button>
+  </div>
+</div>
 
 </body>
 </html>
