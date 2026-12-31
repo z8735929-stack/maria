@@ -603,8 +603,8 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
 </div>
 
 <div id="login" class="hidden">
-  <h2>🔒 كلمه السر ي ماريتي ❤️</h2>
-  <p>اكتبي كلمة السر عشان تدخلي يا بومه</p>
+  <h2 data-edit="login.title">🔒 كلمه السر ي ماريتي ❤️</h2>
+  <p data-edit="login.hint">اكتبي كلمة السر عشان تدخلي يا بومه</p>
   <input type="password" id="pass" placeholder="كلمة السر">
   <br>
   <button onclick="checkPass()">دخول 💌</button>
@@ -614,10 +614,10 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
 <div id="main" class="hidden">
 
 <div class="hero-glow" aria-hidden="true">✦ ♥ ✦</div>
-<p class="eyebrow">ركن صغير معمول مخصوص لعيد ميلادك يا ماريتي</p>
-<h1>ماريا 🌸</h1>
-<h3>من يوم 26/03/2026 وإنتي بقيتي حكاية لطيفة في أيامي ♥️</h3>
-<h3 style="color:#ffd8e6;font-size:1.05em;margin-top:-2px">كل سنة وإنت في حياتي</h3>
+<p class="eyebrow" data-edit="hero.eyebrow">ركن صغير معمول مخصوص لعيد ميلادك يا ماريتي</p>
+<h1 data-edit="hero.name">ماريا 🌸</h1>
+<h3 data-edit="hero.line1">من يوم 26/03/2026 وإنتي بقيتي حكاية لطيفة في أيامي ♥️</h3>
+<h3 style="color:#ffd8e6;font-size:1.05em;margin-top:-2px" data-edit="hero.line2">كل سنة وإنت في حياتي</h3>
 <nav class="site-nav" aria-label="التنقل في الموقع">
   <a href="#our-time">العداد</a>
   <a href="#our-story">بدايتنا</a>
@@ -626,7 +626,7 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
 </nav>
 
 <section class="countdown-section" id="our-time" aria-label="الوقت منذ بداية معرفتنا">
-  <p class="countdown-heading">بقالنا مع بعض من أول يوم 💞</p>
+  <p class="countdown-heading" data-edit="count.heading">بقالنا مع بعض من أول يوم 💞</p>
   <div class="counter-box">
     <div class="time-card"><span id="years">0</span><small>سنة</small></div>
     <div class="time-card"><span id="months">0</span><small>شهر</small></div>
@@ -635,55 +635,55 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
     <div class="time-card"><span id="minutes">0</span><small>دقيقة</small></div>
     <div class="time-card seconds-card"><span id="seconds">0</span><small>ثانية</small></div>
   </div>
-  <p class="countdown-footer">وكل ثانية فيها ذكرى حلوة ❤️</p>
+  <p class="countdown-footer" data-edit="count.footer">وكل ثانية فيها ذكرى حلوة ❤️</p>
 </section>
 
 <div id="anniversaryMsg" class="anniversary"></div>
 
 <section class="intro-note">
-  <span class="section-kicker">🎂 في يوم ميلادك</span>
-  <h2>النهارده عيد ميلادك يا ماريتي 🎂</h2>
-  <p>الركن الصغير ده معمول مخصوص ليوم ميلادك، عشان تفتحيه في يومك وتلاقي فيه حاجة تفرّحك، وتفكّرك إنك شخص جميل وإن وجودك بيضيف لحياتي طعم ومعنى.</p>
-  <div class="story-date" style="margin-top:16px">عيد ميلادك <span>✦</span> ١ يناير ٢٠٠٨</div>
+  <span class="section-kicker" data-edit="bday.kicker">🎂 في يوم ميلادك</span>
+  <h2 data-edit="bday.title">النهارده عيد ميلادك يا ماريتي 🎂</h2>
+  <p data-edit="bday.text">الركن الصغير ده معمول مخصوص ليوم ميلادك، عشان تفتحيه في يومك وتلاقي فيه حاجة تفرّحك، وتفكّرك إنك شخص جميل وإن وجودك بيضيف لحياتي طعم ومعنى.</p>
+  <div class="story-date" style="margin-top:16px">عيد ميلادك <span>✦</span> <span data-edit="bday.date">١ يناير ٢٠٠٨</span></div>
   <div class="story-date" id="bdayCountdown" style="margin-top:10px"></div>
 </section>
 
 <section class="origin-story" id="our-story">
   <div class="story-icon" aria-hidden="true">🎮</div>
-  <span class="section-kicker">أول خيط في حكايتنا</span>
-  <h2>فاكرة أول مرة اتكلمنا؟ 🎮❤️</h2>
-  <p>أول كلام بينا كان على ببجي.</p>
-  <p class="story-note">مين كان يتوقّع إن حكايتنا تبدأ من جيم ببجي؟ أول مرة اتكلمنا كانت هناك، ومن يومها بقت أيامي أحلى. 💗</p>
-  <div class="story-date"> 26/03/2026 <span>✦</span> أول صفحة في الحكاية</div>
+  <span class="section-kicker" data-edit="story.kicker">أول خيط في حكايتنا</span>
+  <h2 data-edit="story.title">فاكرة أول مرة اتكلمنا؟ 🎮❤️</h2>
+  <p data-edit="story.lead">أول كلام بينا كان على ببجي.</p>
+  <p class="story-note" data-edit="story.note">مين كان يتوقّع إن حكايتنا تبدأ من جيم ببجي؟ أول مرة اتكلمنا كانت هناك، ومن يومها بقت أيامي أحلى. 💗</p>
+  <div class="story-date"> <span data-edit="story.date">26/03/2026</span> <span>✦</span> <span data-edit="story.datelabel">أول صفحة في الحكاية</span></div>
 </section>
 
-<h2 id="memories">ماريتي 📸</h2>
+<h2 id="memories" data-edit="mem.title">ماريتي 📸</h2>
 
 <div class="memories-grid">
-<div class="image-container" data-msg="وكل صورة معاكي حكاية جديدة 💗">
+<div class="image-container" data-msg-key="mem1.cap" data-msg="وكل صورة معاكي حكاية جديدة 💗">
   <img data-enc="p7.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ذكرى جمعتنا" loading="lazy" style="aspect-ratio:auto;object-fit:contain">
-  <div class="caption">وكل صورة معاكي حكاية جديدة 💗</div>
+  <div class="caption" data-edit="mem1.cap">وكل صورة معاكي حكاية جديدة 💗</div>
 </div>
-<div class="image-container" data-msg="انتي منوره حياتي بجمالك ✨">
+<div class="image-container" data-msg-key="mem2.cap" data-msg="انتي منوره حياتي بجمالك ✨">
   <img data-enc="p8.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ماريتي" loading="lazy" style="aspect-ratio:auto;object-fit:contain">
-  <div class="caption">انتي منوره حياتي بجمالك ✨</div>
+  <div class="caption" data-edit="mem2.cap">انتي منوره حياتي بجمالك ✨</div>
 </div>
-<div class="image-container" data-msg="ضحكتك بترجعلي الحياة 🥹👀">
+<div class="image-container" data-msg-key="mem3.cap" data-msg="ضحكتك بترجعلي الحياة 🥹👀">
   <img data-enc="p9.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ماريتي" loading="lazy" style="aspect-ratio:auto;object-fit:contain">
-  <div class="caption">ضحكتك بترجعلي الحياة 🥹👀</div>
+  <div class="caption" data-edit="mem3.cap">ضحكتك بترجعلي الحياة 🥹👀</div>
 </div>
 </div><!-- /.memories-grid -->
 
 <section class="video-section" aria-label="فيديو">
-  <h2>فيديو 🎬</h2>
+  <h2 data-edit="video.title">فيديو 🎬</h2>
   <div class="video-card">
     <video id="memoryVideo" data-enc="video.mp4.enc" controls playsinline preload="none"></video>
   </div>
 </section>
 
-<button id="showMsgBtn">دوسي هنا لسه مخلصتش يا قلبي 😍</button>
+<button id="showMsgBtn" data-edit="btn.love">دوسي هنا لسه مخلصتش يا قلبي 😍</button>
 
-<div class="love-message" id="loveMsg">
+<div class="love-message" id="loveMsg" data-edit="love.text">
 يا ماريتي ♥️ 
 
 يا ماريتي يا حتة من قلبي ❤️🥹 
@@ -691,49 +691,49 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
 </div>
 
 <section class="little-things" id="little-things">
-  <span class="section-kicker">تفاصيل صغيرة بس غالية</span>
-  <h2>حاجات حلوة فيكي يا ماريتي 🌷</h2>
-  <p class="section-subtitle">دوسي على كل كارت وافتحي رسالة صغيرة ❤️</p>
+  <span class="section-kicker" data-edit="things.kicker">تفاصيل صغيرة بس غالية</span>
+  <h2 data-edit="things.title">حاجات حلوة فيكي يا ماريتي 🌷</h2>
+  <p class="section-subtitle" data-edit="things.subtitle">دوسي على كل كارت وافتحي رسالة صغيرة ❤️</p>
   <div class="reasons-grid">
     <button class="reason-card" type="button" aria-expanded="false">
-      <img class="reason-photo" data-enc="p9.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ماريتي"><strong>ضحكتك</strong>
-      <span class="reason-detail">كل سنة وإنت أجمل بنت</span>
+      <img class="reason-photo" data-enc="p9.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ماريتي"><strong data-edit="r1.title">ضحكتك</strong>
+      <span class="reason-detail" data-edit="r1.text">كل سنة وإنت أجمل بنت</span>
     </button>
     <button class="reason-card" type="button" aria-expanded="false">
-      <img class="reason-photo" data-enc="p7.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ذكرى جمعتنا"><strong>عفويتك</strong>
-      <span class="reason-detail">كل سنة وإنت موجودة في عمري يا عمري</span>
+      <img class="reason-photo" data-enc="p7.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ذكرى جمعتنا"><strong data-edit="r2.title">عفويتك</strong>
+      <span class="reason-detail" data-edit="r2.text">كل سنة وإنت موجودة في عمري يا عمري</span>
     </button>
     <button class="reason-card" type="button" aria-expanded="false">
-      <img class="reason-photo" data-enc="p8.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ماريتي"><strong>طيبة قلبك</strong>
-      <span class="reason-detail">كل سنة وانتي طيبة يا بنوتي وأجمل من يتم الـ19 على وجه الأرض</span>
+      <img class="reason-photo" data-enc="p8.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ماريتي"><strong data-edit="r3.title">طيبة قلبك</strong>
+      <span class="reason-detail" data-edit="r3.text">كل سنة وانتي طيبة يا بنوتي وأجمل من يتم الـ19 على وجه الأرض</span>
     </button>
     <button class="reason-card" type="button" aria-expanded="false">
-      <img class="reason-photo" data-enc="p9.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ماريتي"><strong>وجودك</strong>
-      <span class="reason-detail">وجودك لوحده كفاية يخلي في اليوم ذكرى لطيفة تستاهل نفتكرها.</span>
+      <img class="reason-photo" data-enc="p9.jpg.enc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ماريتي"><strong data-edit="r4.title">وجودك</strong>
+      <span class="reason-detail" data-edit="r4.text">وجودك لوحده كفاية يخلي في اليوم ذكرى لطيفة تستاهل نفتكرها.</span>
     </button>
   </div>
 </section>
 
 <section class="final-surprise" id="final-surprise">
   <div class="surprise-star">✧</div>
-  <span class="section-kicker">آخر حاجة.. وعد ❤️</span>
-  <h2>لسه في كلمة مخصوص ليكي</h2>
-  <p>اضغطي وشوفي المفاجأة الصغيرة اللي مستنياكي.</p>
-  <button id="surpriseBtn" type="button">افتحي مفاجأتك 🎁</button>
+  <span class="section-kicker" data-edit="surprise.kicker">آخر حاجة.. وعد ❤️</span>
+  <h2 data-edit="surprise.title">لسه في كلمة مخصوص ليكي</h2>
+  <p data-edit="surprise.lead">اضغطي وشوفي المفاجأة الصغيرة اللي مستنياكي.</p>
+  <button id="surpriseBtn" type="button" data-edit="surprise.btn">افتحي مفاجأتك 🎁</button>
   <div id="surpriseMessage" class="surprise-message" hidden>
-    <p>بنوتتي حابب اقولك يارب دايمًا تلاقي أيام تطمّن قلبك، وناس تقدّر جمال روحك، وعفويتك وطيبة قلبك، خدي بالك من نفسك، وافتكري إنك تستاهلي كل حاجة حلوة. ❤️🌷</p>
+    <p data-edit="surprise.text">بنوتتي حابب اقولك يارب دايمًا تلاقي أيام تطمّن قلبك، وناس تقدّر جمال روحك، وعفويتك وطيبة قلبك، خدي بالك من نفسك، وافتكري إنك تستاهلي كل حاجة حلوة. ❤️🌷</p>
     <div class="surprise-hearts" aria-hidden="true">♡ ♥ ♡ ♥ ♡</div>
   </div>
 </section>
 
-<h2 class="closing-title">خلي ضحكتك منوّرة الدنيا يا ماريتي ♥️🌚</h2>
+<h2 class="closing-title" data-edit="closing.title">خلي ضحكتك منوّرة الدنيا يا ماريتي ♥️🌚</h2>
 
 <section class="music-card" aria-label="أغنيتنا">
   <div class="music-disc" aria-hidden="true">♫</div>
   <div class="music-copy">
-    <span class="section-kicker">أغنية الركن ده</span>
-    <strong>أغنيتك 🎶</strong>
-    <small>أغنية اخترتها ليكي</small>
+    <span class="section-kicker" data-edit="music.kicker">أغنية الركن ده</span>
+    <strong data-edit="music.title">أغنيتك 🎶</strong>
+    <small data-edit="music.subtitle">أغنية اخترتها ليكي</small>
   </div>
   <button id="musicToggle" type="button" aria-pressed="false">شغّلي الأغنية ▶</button>
 </section>
@@ -1047,5 +1047,42 @@ setInterval(createHeart,300);
   </div>
 </div>
 
+
+<script>
+/* تحميل النصوص/الصور المعدّلة من لوحة التحكم — لو السيرفر مش متاح، الصفحة الأصلية بتفضل زي ما هي */
+(function(){
+  var API="https://maria-admin-api.pages.dev";
+  var ov={};
+  var origFetch=window.fetch;
+  window.fetch=function(u,o){
+    if(typeof u==="string" && ov[u]) u=ov[u];
+    return origFetch.call(this,u,o);
+  };
+  function apply(c){
+    if(!c) return;
+    var f=c.fields||{};
+    document.querySelectorAll("[data-edit]").forEach(function(el){
+      var v=f[el.getAttribute("data-edit")];
+      if(typeof v==="string" && v.trim()){ el.textContent=v; }
+    });
+    document.querySelectorAll("[data-msg-key]").forEach(function(el){
+      var v=f[el.getAttribute("data-msg-key")];
+      if(typeof v==="string" && v.trim()){ el.setAttribute("data-msg", v); }
+    });
+    var im=c.imgs||{};
+    Object.keys(im).forEach(function(name){
+      var url=API+"/media/"+encodeURIComponent(name)+"?v="+im[name];
+      ov[name]=url;
+      document.querySelectorAll('[data-enc="'+name+'"]').forEach(function(el){ el.setAttribute("data-enc",url); });
+    });
+  }
+  try{
+    origFetch.call(window, API+"/content?t="+Date.now(), {cache:"no-store"})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(apply)
+      .catch(function(){});
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
