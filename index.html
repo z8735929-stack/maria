@@ -737,6 +737,7 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
     <small data-edit="music.subtitle">أغنية اخترتها ليكي</small>
   </div>
   <button id="musicToggle" type="button" aria-pressed="false">شغّلي الأغنية ▶</button>
+  <div id="musicNote" class="caption" style="display:none"></div>
 </section>
 <audio id="bgMusic" autoplay loop preload="auto"></audio>
 
@@ -763,11 +764,22 @@ function deriveKey(pass){
     });
 }
 
-function decryptMedia(key, name, mime){
+function fetchRetry(name, tries){
+  tries = (tries===undefined) ? 2 : tries;
   return fetch(name, {cache:"no-store"}).then(function(res){
     if(!res.ok){ throw new Error("missing "+name); }
     return res.arrayBuffer();
-  }).then(function(buf){
+  }).catch(function(err){
+    if(tries<=0) throw err;
+    return new Promise(function(r){ setTimeout(r, 700); }).then(function(){
+      var sep = name.indexOf("?")>=0 ? "&" : "?";
+      return fetchRetry(name + sep + "r=" + Date.now(), tries-1);
+    });
+  });
+}
+
+function decryptMedia(key, name, mime){
+  return fetchRetry(name).then(function(buf){
     var bytes=new Uint8Array(buf);
     var iv=bytes.subarray(0,12);
     var data=bytes.subarray(12);
@@ -784,6 +796,7 @@ function loadMedia(key){
     }).catch(function(){});
   });
 
+  try{
   var video=document.getElementById("memoryVideo");
   if(video){
     var vnote=document.getElementById("videoNote");
@@ -822,7 +835,14 @@ function loadMedia(key){
     });
   }
 
+  }catch(eVid){}
   var music=document.getElementById("bgMusic");
+  var mnote=document.getElementById("musicNote");
+  var setMNote=function(t){
+    if(!mnote) return;
+    if(t){ mnote.textContent=t; mnote.style.display=""; } else { mnote.style.display="none"; }
+  };
+  setMNote("");
   decryptMedia(key, "song.mp3.enc", "audio/mpeg").then(function(url){
     music.src=url;
     return music.play().then(function(){
@@ -847,7 +867,7 @@ function loadMedia(key){
     };
     document.addEventListener("pointerdown", retryMusic, {once:true});
     document.addEventListener("keydown", retryMusic, {once:true});
-  }).catch(function(){});
+  }).catch(function(){ setMNote("الأغنية مش راضية تتحمل — دوس تحديث للصفحة"); });
 }
 
 function checkPass(){
@@ -937,6 +957,7 @@ document.getElementById("musicToggle").addEventListener("click", function(){
       document.getElementById("musicToggle").textContent = "إيقاف الأغنية ⏸";
       document.getElementById("musicToggle").setAttribute("aria-pressed","true");
       card.classList.add("is-playing");
+      var mn=document.getElementById("musicNote"); if(mn) mn.style.display="none";
     }).catch(function(){
       document.getElementById("musicToggle").textContent = "مش لاقي ملف الأغنية";
     });
