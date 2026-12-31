@@ -631,6 +631,10 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
 }
 #videoPlayBtn:active{transform:scale(.98)}
 #buildTag{font-size:11px;opacity:.5;margin:6px auto 30px;letter-spacing:.5px}
+.tz-note{font-size:13px;color:#ffd8e6;opacity:.85;margin:14px 0 0}
+#diagBox{display:none;white-space:pre-wrap;font-size:11px;line-height:1.6;opacity:.85;text-align:right;margin:10px auto 0;max-width:92%;background:rgba(0,0,0,.28);border:1px solid rgba(255,174,215,.2);border-radius:14px;padding:10px 12px}
+#diagBtn{display:block;margin:0 auto 26px;font-size:11px;opacity:.6;background:none;border:0;color:#ffd8e6;text-decoration:underline;cursor:pointer}
+.media-err{color:#ffb3c9;font-size:12px;margin-top:6px}
 </style>
 </head>
 
@@ -684,6 +688,7 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
     <div class="time-card seconds-card"><span id="seconds">0</span><small>ثانية</small></div>
   </div>
   <p class="countdown-footer" data-edit="count.footer">وكل ثانية فيها ذكرى حلوة ❤️</p>
+  <p class="tz-note">🕒 بتوقيت السعودية 🇸🇦</p>
 </section>
 
 <div id="anniversaryMsg" class="anniversary"></div>
@@ -802,6 +807,8 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
 
 <audio id="bgMusic" autoplay loop preload="auto"></audio>
 <div id="buildTag" aria-hidden="true">نسخة <span id="buildTagNum">20261231-3</span></div>
+<div id="diagBox" aria-live="polite"></div>
+<button id="diagBtn" type="button">تشخيص</button>
 
 </div>
 
@@ -892,167 +899,199 @@ function fetchEncProgress(name, onProgress){
   });
 }
 
-function loadMedia(key){
-  document.querySelectorAll("img[data-enc]").forEach(function(img){
-    decryptMedia(key, img.getAttribute("data-enc"), "image/jpeg").then(function(url){
-      img.src=url;
-    }).catch(function(){});
-  });
-
-  try{
-  var video=document.getElementById("memoryVideo");
-  if(video){
-    var vnote=document.getElementById("videoNote");
-    var vbtn=document.getElementById("videoPlayBtn");
-    var setNote=function(t){
-      if(!vnote) return;
-      if(t){ vnote.textContent=t; vnote.style.display=""; } else { vnote.style.display="none"; }
-    };
-    var videoBlob=null, videoUrl=null, vtries=0;
-    var prepareVideo=function(){
-      if(videoBlob) return Promise.resolve(videoBlob);
-      setNote("الفيديو بيحمّل... 🎬");
-      return fetchEncProgress(video.getAttribute("data-enc"), function(pc){
-        setNote("الفيديو بيحمّل... " + pc + "%");
-      }).then(function(buf){
-        return decryptBuffer(key, buf, "video/mp4");
-      }).then(function(blob){
-        videoBlob = blob;
-        return blob;
-      });
-    };
-    var attachVideo=function(){
-      if(videoUrl){ try{ URL.revokeObjectURL(videoUrl); }catch(e){} }
-      videoUrl = URL.createObjectURL(videoBlob);
-      video.src = videoUrl;
-      try{ video.load(); }catch(e){}
-    };
-    var playVideo=function(){
-      var pr;
-      try{ pr = video.play(); }catch(e){ pr = Promise.reject(e); }
-      if(pr && pr.catch){
-        pr.catch(function(){
-          setNote("متصفحك مش راضي يشغّل الفيديو هنا — افتح اللينك في كروم/سفاري");
-          if(vbtn){ vbtn.style.display=""; vbtn.textContent="شغّل الفيديو ▶"; }
-        });
-      }
-    };
-    if(vbtn){
-      vbtn.addEventListener("click", function(){
-        if(videoBlob){
-          attachVideo();
-          playVideo();
-          return;
+var MARIA_DIAG = [];
+function diagAdd(line){
+  MARIA_DIAG.push(line);
+  var box = document.getElementById("diagBox");
+  if(box){ box.textContent = MARIA_DIAG.join("\n"); }
+}
+function diagShow(){
+  var box = document.getElementById("diagBox");
+  if(box){ box.style.display = "block"; }
+}
+function mediaErr(el, text){
+  if(!el || !el.parentElement) return;
+  var e = el.parentElement.querySelector(".media-err");
+  if(!e){ e = document.createElement("div"); e.className = "caption media-err"; el.parentElement.appendChild(e); }
+  e.textContent = text;
+  e.style.display = "";
+  diagShow();
+}
+function fetchEnc(name, onProgress, ms){
+  ms = ms || 45000;
+  var ctrl = null;
+  try{ if(window.AbortController){ ctrl = new AbortController(); } }catch(e){}
+  var opts = {cache:"no-store"};
+  if(ctrl) opts.signal = ctrl.signal;
+  var timer = setTimeout(function(){ if(ctrl){ try{ ctrl.abort(); }catch(e){} } }, ms);
+  return fetch(name, opts).then(function(res){
+    if(!res.ok){ throw new Error("HTTP " + res.status); }
+    var total = parseInt(res.headers.get("content-length")||"0", 10);
+    if(!res.body || !res.body.getReader || !total){ return res.arrayBuffer(); }
+    var reader = res.body.getReader(), chunks = [], got = 0;
+    var pump = function(){
+      return reader.read().then(function(r){
+        if(r.done){
+          var out = new Uint8Array(got), off = 0;
+          chunks.forEach(function(c){ out.set(c, off); off += c.length; });
+          if(onProgress) onProgress(100);
+          return out.buffer;
         }
-        vbtn.textContent = "لحظة…";
-        prepareVideo().then(function(){
-          attachVideo();
-          playVideo();
-          vbtn.textContent = "شغّل الفيديو ▶";
-        }).catch(function(){
-          vbtn.textContent = "شغّل الفيديو ▶";
-          setNote("الفيديو مش راضي يفتح — افتح اللينك في كروم/سفاري");
-        });
+        chunks.push(r.value);
+        got += r.value.length;
+        if(onProgress) onProgress(Math.max(1, Math.min(99, Math.round(got*100/total))));
+        return pump();
       });
-    }
-    video.addEventListener("loadeddata", function(){ if(video.readyState>=2) setNote(""); });
-    video.addEventListener("canplay", function(){ if(video.readyState>=2) setNote(""); });
-    video.addEventListener("error", function(){
-      if(vtries>0){ setNote("الفيديو مش راضي يفتح — افتح اللينك في كروم/سفاري"); return; }
-      vtries++;
-      setNote("الفيديو بيحمّل تاني...");
-      videoBlob = null;
-      setTimeout(function(){
-        prepareVideo().then(attachVideo).catch(function(){
-          setNote("الفيديو مش راضي يفتح — افتح اللينك في كروم/سفاري");
-        });
-      }, 800);
+    };
+    return pump();
+  }).then(function(buf){ clearTimeout(timer); return buf; }).catch(function(err){ clearTimeout(timer); throw err; });
+}
+
+function loadMedia(key){
+  diagAdd("نسخة الصفحة: " + (window.MARIA_BUILD || "?"));
+  diagAdd("فك التشفير في المتصفح: " + (window.crypto && crypto.subtle ? "متاح" : "مش متاح"));
+
+  var imgs = Array.prototype.slice.call(document.querySelectorAll("img[data-enc]"));
+  var loadImg = function(img){
+    if(img.getAttribute("data-loading")) return;
+    img.setAttribute("data-loading","1");
+    var name = img.getAttribute("data-enc");
+    var started = Date.now();
+    decryptMedia(key, name, "image/jpeg").then(function(url){
+      img.src = url;
+      var e = img.parentElement && img.parentElement.querySelector(".media-err");
+      if(e){ e.style.display = "none"; }
+      diagAdd(name + ": تمام (" + Math.round((Date.now()-started)/1000) + " ث)");
+    }).catch(function(err){
+      img.removeAttribute("data-loading");
+      mediaErr(img, "مش قادر أنزّل الصورة — الشبكة بطيئة، دوس تحديث للصفحة");
+      diagAdd(name + ": فشل — " + (err && err.name ? err.name : err));
     });
-    video.addEventListener("play", function(){
-      if(vbtn) vbtn.style.display = "none";
-      setNote("");
-      var m=document.getElementById("bgMusic");
-      if(m && !m.paused){
-        m.pause();
-        document.getElementById("musicToggle").textContent = "شغّلي الأغنية ▶";
-        document.getElementById("musicToggle").setAttribute("aria-pressed","false");
-        document.querySelector(".music-card").classList.remove("is-playing");
-      }
-    });
-    video.addEventListener("pause", function(){
-      if(vbtn && !video.ended){ vbtn.style.display=""; vbtn.textContent="شغّل الفيديو ▶"; }
-    });
-    video.addEventListener("ended", function(){
-      if(vbtn){ vbtn.style.display=""; vbtn.textContent="شغّل الفيديو تاني ▶"; }
-    });
-    prepareVideo().then(function(){ attachVideo(); }).catch(function(){
-      setNote("الفيديو مش راضي يفتح — افتح اللينك في كروم/سفاري");
-    });
-    setTimeout(function(){
-      if(video.readyState<2 && (!vnote || vnote.style.display==="none")){
-        setNote("الفيديو لسه بيحمّل — لو مفيش حاجة ظهرت بعد شوية اضغط «شغّل الفيديو ▶»");
-      }
-    }, 12000);
+  };
+  if(window.IntersectionObserver){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting){ io.unobserve(en.target); loadImg(en.target); } });
+    }, {rootMargin:"600px 0px"});
+    imgs.forEach(function(img){ io.observe(img); });
+    if(imgs[0]) loadImg(imgs[0]);
+  }else{
+    imgs.forEach(loadImg);
   }
 
-  }catch(eVid){}
-  var music=document.getElementById("bgMusic");
-  var mnote=document.getElementById("musicNote");
-  var setMNote=function(t){
-    if(!mnote) return;
-    if(t){ mnote.textContent=t; mnote.style.display=""; } else { mnote.style.display="none"; }
-  };
-  var musicBlob=null, musicUrl=null;
-  var markPlaying=function(){
+  try{
+    var video = document.getElementById("memoryVideo");
+    if(video){
+      var vnote = document.getElementById("videoNote");
+      var vbtn = document.getElementById("videoPlayBtn");
+      var setNote = function(t){ if(!vnote) return; if(t){ vnote.textContent = t; vnote.style.display = ""; } else { vnote.style.display = "none"; } };
+      var videoBlob = null, videoUrl = null, vbusy = false;
+      var prepareVideo = function(){
+        if(videoBlob) return Promise.resolve(videoBlob);
+        if(vbusy) return Promise.reject(new Error("busy"));
+        vbusy = true;
+        setNote("الفيديو بيحمّل... 0%");
+        return fetchEnc(video.getAttribute("data-enc"), function(pc){ setNote("الفيديو بيحمّل... " + pc + "%"); })
+          .then(function(buf){ return decryptBuffer(key, buf, "video/mp4"); })
+          .then(function(blob){ videoBlob = blob; vbusy = false; setNote(""); diagAdd("video.mp4.enc: تمام"); return blob; })
+          .catch(function(err){ vbusy = false; diagAdd("video.mp4.enc: فشل — " + (err && err.name ? err.name : err)); throw err; });
+      };
+      var attachVideo = function(){
+        if(videoUrl){ try{ URL.revokeObjectURL(videoUrl); }catch(e){} }
+        videoUrl = URL.createObjectURL(videoBlob);
+        video.src = videoUrl;
+        try{ video.load(); }catch(e){}
+      };
+      var playVideo = function(){
+        var pr;
+        try{ pr = video.play(); }catch(e){ pr = Promise.reject(e); }
+        if(pr && pr.catch){
+          pr.catch(function(){
+            setNote("متصفحك مش راضي يشغّل الفيديو هنا — افتح اللينك في كروم/سفاري");
+            if(vbtn){ vbtn.style.display = ""; vbtn.textContent = "شغّل الفيديو ▶"; }
+            diagShow();
+          });
+        }
+      };
+      var startVideo = function(){
+        if(videoBlob){ attachVideo(); playVideo(); return; }
+        if(vbtn) vbtn.textContent = "بيحمّل…";
+        prepareVideo().then(function(){
+          attachVideo(); playVideo();
+          if(vbtn) vbtn.textContent = "شغّل الفيديو ▶";
+        }).catch(function(){
+          if(vbtn) vbtn.textContent = "شغّل الفيديو ▶";
+          setNote("الفيديو مش راضي يفتح — الشبكة بطيئة أو المتصفح مش داعمه، افتح اللينك في كروم/سفاري");
+        });
+      };
+      if(vbtn) vbtn.addEventListener("click", startVideo);
+      video.addEventListener("click", function(){ if(!video.getAttribute("src")) startVideo(); });
+      video.addEventListener("loadeddata", function(){ if(video.readyState>=2) setNote(""); });
+      video.addEventListener("play", function(){
+        if(vbtn) vbtn.style.display = "none";
+        setNote("");
+        var m = document.getElementById("bgMusic");
+        if(m && !m.paused){
+          m.pause();
+          document.getElementById("musicToggle").textContent = "شغّلي الأغنية ▶";
+          document.getElementById("musicToggle").setAttribute("aria-pressed","false");
+          document.querySelector(".music-card").classList.remove("is-playing");
+        }
+      });
+      video.addEventListener("pause", function(){ if(vbtn && !video.ended){ vbtn.style.display = ""; vbtn.textContent = "شغّل الفيديو ▶"; } });
+      video.addEventListener("ended", function(){ if(vbtn){ vbtn.style.display = ""; vbtn.textContent = "شغّل الفيديو تاني ▶"; } });
+      setNote("دوس «شغّل الفيديو ▶» عشان الفيديو يتحمّل ويشتغل");
+    }
+  }catch(eVid){ diagAdd("خطأ في الفيديو: " + eVid.message); }
+
+  var music = document.getElementById("bgMusic");
+  var mnote = document.getElementById("musicNote");
+  var setMNote = function(t){ if(!mnote) return; if(t){ mnote.textContent = t; mnote.style.display = ""; } else { mnote.style.display = "none"; } };
+  var musicBlob = null, musicUrl = null;
+  var markPlaying = function(){
     document.getElementById("musicToggle").textContent = "إيقاف الأغنية ⏸";
     document.getElementById("musicToggle").setAttribute("aria-pressed","true");
     document.querySelector(".music-card").classList.add("is-playing");
     document.querySelector(".music-card").classList.remove("needs-tap");
     setMNote("");
   };
-  var markPaused=function(msg){
+  var markPaused = function(msg){
     document.getElementById("musicToggle").textContent = "شغّلي الأغنية ▶";
     document.getElementById("musicToggle").setAttribute("aria-pressed","false");
     document.querySelector(".music-card").classList.remove("is-playing");
     if(msg) setMNote(msg);
   };
-  var prepareMusic=function(){
+  var prepareMusic = function(){
     if(musicBlob) return Promise.resolve(musicBlob);
-    setMNote("الأغنية بتحمّل... 🎵");
-    return fetchEncProgress("song.mp3.enc", function(pc){
-      setMNote("الأغنية بتحمّل... " + pc + "%");
-    }).then(function(buf){
-      return decryptBuffer(key, buf, "audio/mpeg");
-    }).then(function(blob){
-      musicBlob = blob;
-      setMNote("");
-      return blob;
-    });
+    setMNote("الأغنية بتحمّل... 0%");
+    return fetchEnc("song.mp3.enc", function(pc){ setMNote("الأغنية بتحمّل... " + pc + "%"); })
+      .then(function(buf){ return decryptBuffer(key, buf, "audio/mpeg"); })
+      .then(function(blob){ musicBlob = blob; setMNote(""); diagAdd("song.mp3.enc: تمام"); return blob; })
+      .catch(function(err){ diagAdd("song.mp3.enc: فشل — " + (err && err.name ? err.name : err)); throw err; });
   };
-  var attachMusic=function(){
+  var attachMusic = function(){
     if(musicUrl){ try{ URL.revokeObjectURL(musicUrl); }catch(e){} }
     musicUrl = URL.createObjectURL(musicBlob);
     music.src = musicUrl;
     try{ music.load(); }catch(e){}
   };
   window.__mariaPlayMusic = function(){
-    var go=function(){
+    var go = function(){
       attachMusic();
       var pr;
       try{ pr = music.play(); }catch(e){ pr = Promise.reject(e); }
       if(pr && pr.then){
         pr.then(markPlaying).catch(function(){
           markPaused("متصفحك مش راضي يشغّل الأغنية — دوس تاني أو افتح اللينك في كروم/سفاري");
+          diagShow();
         });
       }
     };
     if(musicBlob){ go(); return; }
     setMNote("الأغنية بتجهز… لحظة");
     prepareMusic().then(go).catch(function(){
-      markPaused("الأغنية مش راضية تتحمل — دوس تحديث للصفحة");
+      markPaused("الأغنية مش راضية تنزل — الشبكة بطيئة، دوس تحديث للصفحة");
     });
   };
-  setMNote("الأغنية بتجهز… لحظة 🎵");
   prepareMusic().then(function(){
     attachMusic();
     var pr;
@@ -1063,15 +1102,22 @@ function loadMedia(key){
       setMNote("دوسي على الزرار ده مرة واحدة والأغنية هتشتغل 🎵");
     });
   }).catch(function(){
-    setMNote("الأغنية مش راضية تتحمل — دوس تحديث للصفحة");
+    setMNote("الأغنية مش راضية تنزل — الشبكة بطيئة، دوس تحديث للصفحة");
   });
   document.addEventListener("pointerdown", function(){
     if(!musicBlob || !music.paused) return;
     if(document.getElementById("main").classList.contains("hidden")) return;
     window.__mariaPlayMusic();
   }, {once:true});
+
+  try{
+    fetch("p1.jpg.enc", {method:"HEAD", cache:"no-store"}).then(function(r){
+      diagAdd("اختبار الشبكة: HTTP " + r.status);
+    }).catch(function(e){ diagAdd("اختبار الشبكة: فشل — " + e.message); });
+  }catch(e){}
 }
 
+function checkPass(){
 function checkPass(){
   var pass=document.getElementById("pass").value;
   var msg=document.getElementById("msg");
@@ -1160,6 +1206,10 @@ window.addEventListener("load", function(){
 });
 
 /* زر تشغيل وإيقاف الأغنية */
+document.getElementById("diagBtn").addEventListener("click", function(){
+  var box = document.getElementById("diagBox");
+  if(box){ box.style.display = (box.style.display === "block" ? "none" : "block"); }
+});
 document.getElementById("musicToggle").addEventListener("click", function(){
   var music = document.getElementById("bgMusic");
   var card = document.querySelector(".music-card");
