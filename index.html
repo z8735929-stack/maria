@@ -677,7 +677,8 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
 <section class="video-section" aria-label="فيديو">
   <h2 data-edit="video.title">فيديو 🎬</h2>
   <div class="video-card">
-    <video id="memoryVideo" data-enc="video.mp4.enc" controls playsinline preload="none"></video>
+    <video id="memoryVideo" data-enc="video.mp4.enc" controls playsinline webkit-playsinline preload="metadata"></video>
+    <div id="videoNote" class="caption">الفيديو بيحمّل... 🎬</div>
   </div>
 </section>
 
@@ -785,9 +786,30 @@ function loadMedia(key){
 
   var video=document.getElementById("memoryVideo");
   if(video){
-    decryptMedia(key, video.getAttribute("data-enc"), "video/mp4").then(function(url){
-      video.src=url;
-    }).catch(function(){});
+    var vnote=document.getElementById("videoNote");
+    var setNote=function(t){
+      if(!vnote) return;
+      if(t){ vnote.textContent=t; vnote.style.display=""; } else { vnote.style.display="none"; }
+    };
+    var vtries=0;
+    var loadVid=function(){
+      return decryptMedia(key, video.getAttribute("data-enc"), "video/mp4").then(function(url){
+        video.src=url;
+        try{ video.load(); }catch(e){}
+        setTimeout(function(){ if(video.readyState>=2) setNote(""); }, 2000);
+      });
+    };
+    video.addEventListener("loadeddata", function(){ setNote(""); });
+    video.addEventListener("canplay", function(){ setNote(""); });
+    video.addEventListener("error", function(){
+      if(vtries>0){ setNote("الفيديو مش راضي يفتح — جرّب تحدّث الصفحة"); return; }
+      vtries++;
+      setNote("الفيديو بيحمّل تاني...");
+      setTimeout(function(){
+        loadVid().catch(function(){ setNote("الفيديو مش راضي يفتح — جرّب تحدّث الصفحة"); });
+      }, 1000);
+    });
+    loadVid().catch(function(){ setNote("الفيديو مش راضي يفتح — جرّب تحدّث الصفحة"); });
     // لو الفيديو اشتغل، نوقف الأغنية عشان الصوت ما يتلخبطش
     video.addEventListener("play", function(){
       var m=document.getElementById("bgMusic");
