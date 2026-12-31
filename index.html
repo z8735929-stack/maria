@@ -485,6 +485,7 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
 .story-note{font-size:15px}
 .story-date{margin-top:18px;padding:9px 14px;display:inline-flex;gap:10px;align-items:center;border:1px solid rgba(255,150,200,.2);border-radius:999px;color:#ffd7e8;font-size:13px;background:rgba(255,60,145,.07)}
 .story-date span{color:#ff8dbd}
+#bdayCountdown{display:flex;flex-wrap:wrap;justify-content:center;white-space:normal;line-height:1.6;max-width:min(100%,360px);margin:10px auto 0;text-align:center;border-radius:22px}
 .music-card{display:flex;align-items:center;gap:16px;text-align:right}
 .music-disc{flex:0 0 56px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:27px;color:#ffe8f2;background:radial-gradient(circle,#7d315e 0 20%,#251126 22% 42%,#e96a9f 44% 48%,#35132f 50%);box-shadow:0 0 24px rgba(255,80,150,.2);animation:discSpin 7s linear infinite;animation-play-state:paused}
 .music-card.is-playing .music-disc{animation-play-state:running}
@@ -698,7 +699,7 @@ input:focus{border-color:#ff80b7;box-shadow:0 0 0 4px rgba(255,90,160,.14)}
   <h2 data-edit="bday.title">النهارده عيد ميلادك يا ماريتي 🎂</h2>
   <p data-edit="bday.text">الركن الصغير ده معمول مخصوص ليوم ميلادك، عشان تفتحيه في يومك وتلاقي فيه حاجة تفرّحك، وتفكّرك إنك شخص جميل وإن وجودك بيضيف لحياتي طعم ومعنى.</p>
   <div class="story-date" style="margin-top:16px">عيد ميلادك <span>✦</span> <span data-edit="bday.date">١ يناير ٢٠٠٨</span></div>
-  <div class="story-date" id="bdayCountdown" style="margin-top:10px"></div>
+  <div class="story-date" id="bdayCountdown" data-edit="bday.chip" style="margin-top:10px">النهاردة أجمل يوم في كل السنة بسبب وجودك على الكوكب دا يا ست البنات</div>
 </section>
 
 <section class="origin-story" id="our-story">
@@ -1279,27 +1280,7 @@ function createHeart(){
 
 setInterval(createHeart,300);
 
-(function(){
-  var el=document.getElementById("bdayCountdown");
-  if(!el) return;
-  function upd(){
-    var nowRy=Date.now()+RIYADH_SHIFT;
-    var d=new Date(nowRy);
-    var today=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
-    var next=Date.UTC(d.getUTCFullYear(),0,1);
-    if(next<today){ next=Date.UTC(d.getUTCFullYear()+1,0,1); }
-    var days=Math.round((next-today)/86400000);
-    var txt;
-    if(days===0){ txt="النهارده عيد ميلادك 🎂"; }
-    else if(days===1){ txt="فاضل يوم واحد على عيد ميلادك 🎂"; }
-    else if(days===2){ txt="فاضل يومين على عيد ميلادك 🎂"; }
-    else if(days<=10){ txt="فاضل "+days+" أيام على عيد ميلادك 🎂"; }
-    else { txt="فاضل "+days+" يوم على عيد ميلادك 🎂"; }
-    el.textContent=txt;
-  }
-  upd();
-  setInterval(upd,60000);
-})();
+
 
 /* ==== رسايل الصور (إضافة) ==== */
 (function(){
