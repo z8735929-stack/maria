@@ -291,6 +291,7 @@ async function login(){
     if(res.status===401){ $("#loginMsg").textContent="الباسورد غلط"; return; }
     if(!res.ok){ throw new Error("مش قادر أوصل للسيرفر ("+res.status+")"); }
     pw=v; localStorage.setItem("maria_admin_pw", v);
+    $("#loginMsg").textContent="";
     await showApp();
   }catch(e){
     $("#loginMsg").textContent="مشكلة في الاتصال: "+(e.message||"حاول تاني");
@@ -302,14 +303,40 @@ async function showApp(){
   $("#app").classList.remove("hidden");
   $("#savebar").classList.remove("hidden");
   setStatus("");
+  var defs = await loadDefaults();
+  var kv = {};
   try{
     var res=await fetch(API+"/content?t="+Date.now(), {cache:"no-store"});
     var data = res.ok ? await res.json() : null;
-    base = (data && data.fields) || {};
+    kv = (data && data.fields) || {};
     imgs = (data && data.imgs) || {};
-  }catch(e){ base={}; imgs={}; }
+  }catch(e){ kv={}; imgs={}; }
+  base = Object.assign({}, defs, kv);
+  if(!Object.keys(defs).length){ setStatus("مش قادر أقرا نصوص الموقع الحالية — الأماكن الفاضية متتعدلش", "err"); }
   renderFields();
   renderPhotos();
+}
+
+async function loadDefaults(){
+  var out={};
+  try{
+    var res=await fetch("index.html?t="+Date.now(), {cache:"no-store"});
+    if(!res.ok) return out;
+    var doc=new DOMParser().parseFromString(await res.text(), "text/html");
+    doc.querySelectorAll("[data-edit]").forEach(function(el){
+      var k=el.getAttribute("data-edit");
+      var v=(el.textContent||"").replace(/\s+/g," ").trim();
+      if(k && v) out[k]=v;
+    });
+    doc.querySelectorAll("[data-msg-key]").forEach(function(el){
+      var k=el.getAttribute("data-msg-key");
+      if(k && !out[k]){
+        var v=(el.getAttribute("data-msg")||"").replace(/\s+/g," ").trim();
+        if(v) out[k]=v;
+      }
+    });
+  }catch(e){}
+  return out;
 }
 
 function renderFields(){
