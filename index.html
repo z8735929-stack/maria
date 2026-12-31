@@ -916,39 +916,37 @@ function checkPass(){
   });
 }
 
-/* العداد */
-var startDate = new Date("2026-03-26T00:00:00");
+/* العداد — كل حسابات الوقت بتوقيت السعودية (UTC+3، مفيش توقيت صيفي) */
+var RIYADH_SHIFT = 180*60000;                 /* +3 ساعات */
+var START_RY = Date.UTC(2026,2,26,0,0,0);     /* 26/03/2026 00:00 بتوقيت الرياض */
 
 function updateCounter(){
-  var now = new Date();
-  if(now < startDate){
+  var nowRy = Date.now() + RIYADH_SHIFT;   /* ساعة الرياض دلوقتي */
+  if(nowRy < START_RY){
     ["years","months","days","hours","minutes","seconds"].forEach(function(id){
       document.getElementById(id).innerText = "0";
     });
     document.getElementById("anniversaryMsg").innerHTML =
-      "💗 العدّاد هيبدأ يوم 26/03/2026 💗";
+      "\ud83d\udc97 \u0627\u0644\u0639\u062f\u0651\u0627\u062f \u0647\u064a\u0628\u062f\u0623 \u064a\u0648\u0645 26/03/2026 \ud83d\udc97";
     return;
   }
-
-  // Calendar-aware elapsed years, months, and days.
-  var cursor = new Date(startDate);
-  var years = 0, months = 0;
-  while(new Date(cursor.getFullYear()+1, cursor.getMonth(), cursor.getDate(), cursor.getHours(), cursor.getMinutes(), cursor.getSeconds()) <= now){
-    cursor.setFullYear(cursor.getFullYear()+1);
-    years++;
+  var sd = new Date(START_RY), nd = new Date(nowRy);
+  var years = nd.getUTCFullYear() - sd.getUTCFullYear();
+  var months = nd.getUTCMonth() - sd.getUTCMonth();
+  var days = nd.getUTCDate() - sd.getUTCDate();
+  if(days < 0){
+    months--;
+    var lastOfPrev = new Date(Date.UTC(nd.getUTCFullYear(), nd.getUTCMonth(), 0));
+    days += lastOfPrev.getUTCDate();
   }
-  while(new Date(cursor.getFullYear(), cursor.getMonth()+1, cursor.getDate(), cursor.getHours(), cursor.getMinutes(), cursor.getSeconds()) <= now){
-    cursor.setMonth(cursor.getMonth()+1);
-    months++;
-  }
-  var dayMs = 24*60*60*1000;
-  var days = Math.floor((now - cursor)/dayMs);
-  cursor.setDate(cursor.getDate()+days);
+  if(months < 0){ years--; months += 12; }
+  if(years < 0){ years = 0; months = 0; days = 0; }
 
-  var remainder = Math.max(0, now - cursor);
-  var hours = Math.floor(remainder/(60*60*1000));
-  var minutes = Math.floor((remainder%(60*60*1000))/(60*1000));
-  var seconds = Math.floor((remainder%(60*1000))/1000);
+  var midnightRy = Date.UTC(nd.getUTCFullYear(), nd.getUTCMonth(), nd.getUTCDate(), 0,0,0);
+  var rem = Math.max(0, nowRy - midnightRy);
+  var hours = Math.floor(rem/3600000);
+  var minutes = Math.floor((rem%3600000)/60000);
+  var seconds = Math.floor((rem%60000)/1000);
 
   document.getElementById("years").innerText=years;
   document.getElementById("months").innerText=months;
@@ -958,7 +956,7 @@ function updateCounter(){
   document.getElementById("seconds").innerText=seconds;
 
   if(years >= 1){
-    document.getElementById("anniversaryMsg").innerHTML="💖 كل سنة وانتي معايا ي ماريتي 💖";
+    document.getElementById("anniversaryMsg").innerHTML="\ud83d\udc96 \u0643\u0644 \u0633\u0646\u0629 \u0648\u0627\u0646\u062a\u064a \u0645\u0639\u0627\u064a\u0627 \u064a \u0645\u0627\u0631\u064a\u062a\u064a \ud83d\udc96";
   } else {
     document.getElementById("anniversaryMsg").innerHTML="";
   }
@@ -1053,10 +1051,11 @@ setInterval(createHeart,300);
   var el=document.getElementById("bdayCountdown");
   if(!el) return;
   function upd(){
-    var now=new Date();
-    var today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-    var next=new Date(now.getFullYear(),0,1);
-    if(next<today){ next=new Date(now.getFullYear()+1,0,1); }
+    var nowRy=Date.now()+RIYADH_SHIFT;
+    var d=new Date(nowRy);
+    var today=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
+    var next=Date.UTC(d.getUTCFullYear(),0,1);
+    if(next<today){ next=Date.UTC(d.getUTCFullYear()+1,0,1); }
     var days=Math.round((next-today)/86400000);
     var txt;
     if(days===0){ txt="النهارده عيد ميلادك 🎂"; }
